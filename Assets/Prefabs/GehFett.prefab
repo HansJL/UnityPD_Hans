@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: -2751165319418985014}
   - component: {fileID: 3629015904945853957}
   - component: {fileID: 4426137802409896797}
+  - component: {fileID: 2773421665693008332}
   m_Layer: 6
   m_Name: GehFett
   m_TagString: Player
@@ -106,7 +107,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3204032555341541656}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 7fa6118b12379c443ac7b8afb0d53354, type: 2}
   m_CullingMode: 0
@@ -247,6 +248,18 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 14.08, y: 18.4}
   m_EdgeRadius: 0
+--- !u!114 &2773421665693008332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3204032555341541656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53a1fb522c89c7641a88861b456363fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
 --- !u!1 &5363746008978634633
 GameObject:
   m_ObjectHideFlags: 0

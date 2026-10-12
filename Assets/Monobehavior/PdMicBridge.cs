@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -40,6 +41,7 @@ public class PdMicBridge : MonoBehaviour
 
     private float latestEnvelopeValue;
     private bool isBound;
+    private readonly HashSet<string> ownedBindings = new HashSet<string>();
 
     private void Start()
     {
@@ -97,10 +99,11 @@ public class PdMicBridge : MonoBehaviour
         try
         {
             pdInstance.Bind(symbol);
+            ownedBindings.Add(symbol);
         }
         catch (ArgumentException)
         {
-            Debug.LogWarning($"[{nameof(PdMicBridge)}] '{symbol}' was already bound on {pdInstance.name}.");
+            Debug.LogWarning($"[{nameof(PdMicBridge)}] '{symbol}' is already bound on {pdInstance.name}; keeping the existing binding.");
         }
     }
 
@@ -146,8 +149,7 @@ public class PdMicBridge : MonoBehaviour
         pdInstance.pureDataEvents.Float.RemoveListener(OnReceiveFloat);
         pdInstance.pureDataEvents.Bang.RemoveListener(OnReceiveBang);
 
-        pdInstance.UnBind("trigger");
-        pdInstance.UnBind("pitch_tracking");
-        pdInstance.UnBind("envelope_follow");
+        foreach (string symbol in ownedBindings)
+            pdInstance.UnBind(symbol);
     }
 }
