@@ -1,6 +1,8 @@
-#N canvas 117 -21 3440 1349 12;
+#N canvas 1303 134 2400 1236 12;
 #N canvas 0 0 450 300 (subpatch) 0;
 #X array samplerB 50525 float 2;
+#A color 0;
+#A width 2;
 #X coords 0 1 50525 -1 200 140 1 0 0;
 #X restore 446 237 graph;
 #X obj 47 152 soundfiler;
@@ -55,7 +57,7 @@
 #X obj 167 285 t a b;
 #X floatatom 167 258 5 0 0 0 - - - 0;
 #X msg 152 316 set \$1;
-#X msg 779 378 -1.84252;
+#X msg 779 378 0.314314;
 #X text 777 354 play pitch;
 #X text 906 222 stop pause;
 #X obj 373 118 loadbang;
@@ -77,6 +79,9 @@
 #X text 485 570 How can I avoid scratch by pressing yellow bang;
 #X text 456 541 ADSR \, 1 10 Attack \, 10 ms from 0 to 1 \, \, 0.6 50 10 Decay;
 #X msg 127 445 \$1 1;
+#X obj 245 196 / 999;
+#X obj 244 144 bng 19 250 50 0 empty empty empty 0 -10 0 12 #faff00 #000000 #000000;
+#X obj 245 166 random 2000;
 #X msg 195 514 \$1 1;
 #X connect 1 0 20 1;
 #X connect 1 0 35 0;
@@ -101,7 +106,7 @@
 #X connect 19 0 17 1;
 #X connect 19 0 74 0;
 #X connect 19 1 18 0;
-#X connect 20 0 75 0;
+#X connect 20 0 78 0;
 #X connect 21 0 49 0;
 #X connect 22 0 23 0;
 #X connect 23 0 2 0;
@@ -133,6 +138,7 @@
 #X connect 61 0 62 0;
 #X connect 62 0 15 0;
 #X connect 63 0 61 0;
+#X connect 63 0 76 0;
 #X connect 64 0 7 0;
 #X connect 66 0 64 1;
 #X connect 67 0 68 0;
@@ -140,4 +146,7 @@
 #X connect 69 0 5 0;
 #X connect 70 0 66 0;
 #X connect 74 0 37 0;
-#X connect 75 0 38 0;
+#X connect 75 0 11 0;
+#X connect 76 0 77 0;
+#X connect 77 0 75 0;
+#X connect 78 0 38 0;
