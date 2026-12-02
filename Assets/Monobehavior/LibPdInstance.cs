@@ -881,7 +881,21 @@ public class LibPdInstance : MonoBehaviour
     public void SendMessage(string destination, string symbol, params object[] args)
     {
         SetInstanceIfNeeded();
-        ProcessArgs(args);
+        if (args == null || args.Length == 0)
+        {
+            // A message with no arguments is valid (e.g. "start"). ProcessArgs
+            // refuses that case, and finish_message would then reuse leftover atoms.
+            if (libpd_start_message(0) != 0)
+            {
+                UnityEngine.Debug.LogWarning(gameObject.name + "::SendMessage(): Could not start message. destination = " + destination + " symbol = " + symbol);
+                return;
+            }
+        }
+        else
+        {
+            ProcessArgs(args);
+        }
+
         if (libpd_finish_message(destination, symbol) != 0)
             UnityEngine.Debug.LogWarning(gameObject.name + "::SendMessage(): Could not send message. destination = " + destination + " symbol = " + symbol);
     }

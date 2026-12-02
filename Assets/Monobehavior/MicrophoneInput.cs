@@ -14,8 +14,9 @@ using UnityEngine;
 public class MicrophoneInput : MonoBehaviour
 {
     [Header("Microphone Settings")]
-    [Tooltip("Exact or partial device name. When empty, the first device is used.")]
-    [SerializeField] private string deviceName = "Mic/Inst/Line In";
+    [Tooltip("Select a microphone from the dropdown. When empty, the first device is used.")]
+    [MicrophoneDevice]
+    [SerializeField] private string deviceName = "";
 
     [Tooltip("Ring buffer length in seconds passed to Microphone.Start.")]
     [SerializeField] [Min(1)] private int bufferLengthSec = 1;
@@ -25,7 +26,19 @@ public class MicrophoneInput : MonoBehaviour
 
     [SerializeField] private bool startOnAwake = true;
 
+    [Header("Levels")]
+    [Tooltip("Peak of the microphone clip. This is the signal Unity got from the interface.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float inputLevel;
+
+    [Tooltip("Peak leaving this AudioSource after the patch. Stays at 0 while micBuf is empty.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float outputLevel;
+
     private AudioSource audioSource;
+    private float[] levelScratch;
+    private float inputPeak;
+    private float outputPeak;
     private string activeDevice;
     private bool isRecording;
     private AudioClip micClip;
@@ -39,6 +52,12 @@ public class MicrophoneInput : MonoBehaviour
     {
         if (startOnAwake)
             StartCoroutine(StartMicrophoneRoutine());
+    }
+
+    void Update()
+    {
+        inputLevel = ReadMicPeak();
+        outputLevel = outputPeak;
     }
 
     void OnDisable()
@@ -124,10 +143,67 @@ public class MicrophoneInput : MonoBehaviour
 
     void OnAudioFilterRead(float[] data, int channels)
     {
+        float peak = 0f;
+        for (int i = 0; i < data.Length; i++)
+        {
+            float sample = data[i];
+            if (sample < 0f)
+                sample = -sample;
+            if (sample > peak)
+                peak = sample;
+        }
+
+        if (peak > outputPeak)
+            outputPeak = peak;
+        else
+            outputPeak *= 0.9f;
+
         if (!silenceOutput || !isRecording)
             return;
 
         Array.Clear(data, 0, data.Length);
+    }
+
+    private float ReadMicPeak()
+    {
+        if (micClip == null || !isRecording || string.IsNullOrEmpty(activeDevice))
+        {
+            inputPeak *= 0.9f;
+            return inputPeak;
+        }
+
+        int channels = micClip.channels;
+        const int frames = 512;
+        int floats = frames * channels;
+        if (levelScratch == null || levelScratch.Length != floats)
+            levelScratch = new float[floats];
+
+        int pos = Microphone.GetPosition(activeDevice) - frames;
+        if (pos < 0)
+            pos += micClip.samples;
+
+        if (pos < 0 || !micClip.GetData(levelScratch, pos))
+        {
+            inputPeak *= 0.9f;
+            return inputPeak;
+        }
+
+        float peak = 0f;
+        for (int i = 0; i < levelScratch.Length; i++)
+        {
+            float sample = levelScratch[i];
+            if (sample < 0f)
+                sample = -sample;
+            if (sample > peak)
+                peak = sample;
+        }
+
+        if (peak > inputPeak)
+            inputPeak = peak;
+        else
+            inputPeak *= 0.85f;
+
+        return inputPeak;
     }
 
     private string ResolveDeviceName()
