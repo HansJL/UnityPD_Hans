@@ -573,11 +573,11 @@ MonoBehaviour:
   startKey: 114
   stopKey: 115
   recording: 0
-  inputLevel: 0
-  inputChannels: 1
-  playSpeed: 1
-  playStartPoint: 0
-  playEndPoint: 1
+  inputLevel: 0.248
+  inputChannels: 7
+  playSpeed: 0.6
+  playStartPoint: 0.479
+  playEndPoint: 0.787
 --- !u!4 &1328307741
 Transform:
   m_ObjectHideFlags: 0
